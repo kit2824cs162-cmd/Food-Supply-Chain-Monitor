@@ -1,0 +1,198 @@
+CODE:
+#include <bits/stdc++.h>
+using namespace std;
+struct Graph {
+unordered_map<string, vector<string>> adj;
+void addEdge(const string &u, const string &v) {
+adj[u].push_back(v);
+adj[v].push_back(u);
+}
+bool dfsPath(const string &src, const string &dst, unordered_set<string> &vis, vector<string>
+&path) {
+vis.insert(src);
+path.push_back(src);
+if (src == dst) return true;
+for (auto &nbr : adj[src]) {
+if (!vis.count(nbr)) {
+if (dfsPath(nbr, dst, vis, path)) return true;
+}
+}
+path.pop_back();
+return false;
+}
+void printRoutes() {
+cout << "Delivery Routes (adjacency list):\n";
+for (auto &p : adj) {
+cout << " " << p.first << " -> ";
+for (auto &n : p.second) cout << n << " ";
+cout << "\n";
+}
+}
+void printPath(const string &src, const string &dst) {
+unordered_set<string> vis;
+vector<string> path;
+if (dfsPath(src, dst, vis, path)) {
+cout << "Route found from " << src << " to " << dst << ": ";
+for (size_t i=0;i<path.size();++i) {
+cout << path[i] << (i+1<path.size() ? " -> " : "\n");
+}
+} else {
+cout << "No route from " << src << " to " << dst << "\n";
+}
+}
+};
+struct SupplyQueue {
+queue<string> q;
+void enqueue(const string &item) { q.push(item); }
+string dequeue() {
+if (q.empty()) return "";
+string t = q.front(); q.pop(); return t;
+}
+bool empty() const { return q.empty(); }
+void printAll() {
+queue<string> copy = q;
+cout << "Supply Queue: ";
+while (!copy.empty()) {
+cout << copy.front() << (copy.size()>1 ? " <- " : "");
+copy.pop();
+}
+cout << (q.empty() ? "(empty)\n" : "\n");
+}
+};
+struct RecallStack {
+stack<string> st;
+void pushRecall(const string &r) { st.push(r); }
+string popRecall() {
+if (st.empty()) return "";
+string t = st.top(); st.pop(); return t;
+}
+bool empty() const { return st.empty(); }
+void printAll() {
+stack<string> copy = st;
+cout << "Recall Stack (top -> bottom): ";
+while (!copy.empty()) {
+cout << copy.top() << (copy.size()>1 ? " | " : "");
+copy.pop();
+}
+cout << (st.empty() ? "(empty)\n" : "\n");
+}
+};
+struct CatNode {
+string name;
+vector<CatNode*> children;
+CatNode(string n): name(n) {}
+};
+void addChild(CatNode* parent, CatNode* child) {
+parent->children.push_back(child);
+}
+void printCategoryTree(CatNode* root, int depth=0) {
+for (int i=0;i<depth;i++) cout << " ";
+cout << "- " << root->name << "\n";
+for (auto c : root->children) printCategoryTree(c, depth+1);
+}
+struct VendorNode {
+string name;
+VendorNode *next;
+VendorNode(const string& n): name(n), next(nullptr) {}
+};
+struct VendorList {
+VendorNode *head = nullptr;
+void append(const string &name) {
+VendorNode *n = new VendorNode(name);
+if (!head) { head = n; return; }
+VendorNode *cur = head;
+while (cur->next) cur = cur->next;
+cur->next = n;
+}
+void printAll() {
+cout << "Vendors: ";
+VendorNode *cur = head;
+while (cur) {
+cout << cur->name << (cur->next ? " -> " : "\n");
+cur = cur->next;
+}
+if (!head) cout << "(no vendors)\n";
+}
+};
+struct ItemHash {
+unordered_map<string, string> table;
+void insert(const string &code, const string &desc) { table[code] = desc; }
+string lookup(const string &code) {
+auto it = table.find(code);
+if (it == table.end()) return "(not found)";
+return it->second;
+}
+void printAll() {
+cout << "Item Hash Table:\n";
+for (auto &p : table) cout << " " << p.first << " : " << p.second << "\n";
+}
+};
+int main() {
+ios::sync_with_stdio(false);
+cin.tie(nullptr);
+Graph g;
+g.addEdge("WarehouseA", "Hub1");
+g.addEdge("WarehouseA", "Hub2");
+g.addEdge("Hub1", "StoreX");
+g.addEdge("Hub2", "StoreY");
+g.addEdge("Hub2", "StoreZ");
+g.addEdge("StoreZ", "StoreX");
+cout << "=== Delivery Routes (Graph) ===\n";
+g.printRoutes();
+g.printPath("WarehouseA", "StoreX");
+cout << "\n";
+SupplyQueue sq;
+sq.enqueue("MilkBatch#M001");
+sq.enqueue("RiceBatch#R045");
+sq.enqueue("VegBox#V210");
+cout << "=== Supply Queue ===\n";
+sq.printAll();
+cout << "Processing supplies...\n";
+while (!sq.empty()) {
+cout << " Processing: " << sq.dequeue() << "\n";
+}
+cout << "\n";
+RecallStack rs;
+rs.pushRecall("Recall: Yogurt Lot Y-123");
+rs.pushRecall("Recall: Peanut Butter Lot P-987");
+cout << "=== Recall Stack ===\n";
+rs.printAll();
+cout << "Processing recalls in LIFO order...\n";
+while (!rs.empty()) {
+cout << " Handling: " << rs.popRecall() << "\n";
+}
+cout << "\n";
+cout << "=== Item Category Tree ===\n";
+CatNode *root = new CatNode("Food Items");
+CatNode *dairy = new CatNode("Dairy");
+CatNode *grains = new CatNode("Grains");
+CatNode *produce = new CatNode("Produce");
+addChild(root, dairy);
+addChild(root, grains);
+addChild(root, produce);
+addChild(dairy, new CatNode("Milk"));
+addChild(dairy, new CatNode("Cheese"));
+addChild(grains, new CatNode("Rice"));
+addChild(grains, new CatNode("Wheat"));
+addChild(produce, new CatNode("Vegetables"));
+addChild(produce, new CatNode("Fruits"));
+printCategoryTree(root);
+cout << "\n";
+cout << "=== Vendor List (Linked) ===\n";
+VendorList vendors;
+vendors.append("FreshFarms Co.");
+vendors.append("GrainHouse Ltd.");
+vendors.append("DairyDelights");
+vendors.printAll();
+cout << "\n";
+cout << "=== Item Hash Table ===\n";
+ItemHash ih;
+ih.insert("M001", "Fresh Whole Milk 1L");
+ih.insert("R045", "Basmati Rice 5kg");
+ih.insert("V210", "Mixed Veg Box");
+ih.printAll();
+cout << "Lookup examples:\n";
+cout << " Code M001 -> " << ih.lookup("M001") << "\n";
+cout << " Code X999 -> " << ih.lookup("X999") << "\n";
+return 0;
+}
